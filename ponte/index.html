@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Temps de ponte total d’un compte Fourmizzz : armée, ouvrières et recherches payées en ouvrières.">
+<title>Temps de ponte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Calcul du temps de ponte d'un compte (3 déc. 2026) : tout se calcule dans la page, rien n'est envoyé */
+:root {
+  --bg: #f5f6f2; --surface: #ffffff; --ink: #1d2119; --muted: #5d6458; --line: #dcdfd5;
+  --accent: #6a5a12; --accent-soft: #f1ead0; --good: #2f6b3a; --good-soft: #dfeee0;
+  --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a;
+  --display: "Archivo Narrow", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151812; --surface: #1d211a; --ink: #e7eae1; --muted: #a2a99b; --line: #343a2f;
+  --accent: #d9c46a; --accent-soft: #3a3418; --good: #8fcf98; --good-soft: #1f3523;
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #151812; --surface: #1d211a; --ink: #e7eae1; --muted: #a2a99b; --line: #343a2f;
+  --accent: #d9c46a; --accent-soft: #3a3418; --good: #8fcf98; --good-soft: #1f3523;
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); }
+main { max-width: 900px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 32px; }
+h1, h2 { font-family: var(--display); margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(30px, 6vw, 42px); }
+h2 { font-size: 22px; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 10px; }
+.lede { font-size: 16px; color: var(--muted); }
+section { display: grid; gap: 12px; min-width: 0; }
+.note { font-size: 13px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.sticky { position: sticky; bottom: 0; z-index: 5; margin: 0 -4px; padding: 10px 14px; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); border-radius: 8px; font: 500 14px/1.35 var(--body); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 2px 14px; justify-content: space-between; }
+.sticky b { font-weight: 700; }
+.sticky a { color: inherit; }
+label.f { display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+label.f span { font-size: 13px; color: var(--muted); }
+label.f small { font: 11px/1.3 var(--mono); color: var(--muted); }
+input { font: 500 16px var(--mono); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 2px 0; width: 100%; min-width: 0; }
+input:focus { outline: none; border-bottom-color: var(--accent); }
+input.bad { border-bottom-color: #c0392b; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button { font: 600 14px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+textarea { width: 100%; min-height: 90px; font: 13px/1.4 var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.kpi .k { font: 500 11px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kpi .val { font: 700 28px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.kpi .d { font-size: 13px; color: var(--muted); }
+.bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; background: var(--line); gap: 2px; }
+.bar i { display: block; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+tr:last-child td { border-bottom: 0; }
+th { font: 500 11px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td.n { font-family: var(--mono); font-size: 14px; }
+tr.tot td { font-weight: 600; background: var(--accent-soft); }
+tr.cat td { font: 600 12px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+</style>
+<script src="../nav.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <span class="eyebrow">Fourmizzz s5 · 4O4</span>
+    <h1>Temps de ponte d’un compte</h1>
+    <p class="lede">Combien de temps la reine a mis à pondre tout ce que contient un compte : l’armée, les ouvrières, et les ouvrières dépensées dans les recherches. Tout se calcule dans la page, rien n’est envoyé.</p>
+  </header>
+
+  <section>
+    <h2>Armée</h2>
+    <p class="note">Toute l’armée : terrain, dôme, loge et unités dehors. Les nombres acceptent 600k, 7,28M ou 7 284 000.</p>
+    <details>
+      <summary>Coller une armée</summary>
+      <p class="note" style="margin:8px 0">Colle le texte de ta page Armée (ou une liste « 600 000 Jeunes Soldates Naines ») : pour chaque unité, le plus grand nombre de la ligne est pris (la colonne total).</p>
+      <textarea id="paste" aria-label="Armée collée"></textarea>
+      <div class="row" style="margin-top:8px"><button type="button" id="doPaste">Remplir l’armée</button><span class="note" id="pasteMsg"></span></div>
+    </details>
+    <div class="grid" id="army"></div>
+  </section>
+
+  <section>
+    <h2>Ouvrières</h2>
+    <div class="grid" id="workers"></div>
+  </section>
+
+  <section>
+    <h2>Recherches payées en ouvrières</h2>
+    <p class="note">Niveau atteint. Chaque niveau coûte deux fois plus d’ouvrières que le précédent : du niveau 0 au niveau n, base × (2ⁿ − 1).</p>
+    <div class="grid" id="research"></div>
+  </section>
+
+  <section>
+    <h2>Ton niveau de ponte</h2>
+    <p class="note">Facultatif : chaque niveau de Couveuse, de Solarium et de Technique de ponte retire 10 % au temps de ponte (× 0,9 par niveau).</p>
+    <div class="grid" id="levels"></div>
+  </section>
+
+  <div class="sticky" id="sticky"></div>
+
+  <section aria-live="polite" id="res">
+    <h2>Résultat</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+    <div class="tbl"><table id="detail"></table></div>
+    <div class="row"><button type="button" id="reset">Tout remettre à zéro</button></div>
+    <p class="note">Temps de ponte de base (sans Couveuse, Solarium ni Technique de ponte) : ouvrière 1 min, JSN 5 min, SN 7 min 30, NE 9 min 30, JS 12 min 20, S 16 min 40, concierge 23 min 30, artilleuse 24 min, artilleuse d’élite 25 min 20, SE 24 min 10, tank 31 min, tueuse 45 min 40. Les unités d’élite gagnées par expérience comptent pour leur propre temps.</p>
+  </section>
+</main>
+
+<script>
+const UNITS = [
+  ['JSN', 'Jeunes Soldates Naines', 300], ['SN', 'Soldates Naines', 450], ['NE', 'Naines d’Élite', 570],
+  ['JS', 'Jeunes Soldates', 740], ['S', 'Soldates', 1000], ['C', 'Concierges', 1410], ['CE', 'Concierges d’élite', 1410],
+  ['A', 'Artilleuses', 1440], ['AE', 'Artilleuses d’élite', 1520], ['SE', 'Soldates d’élite', 1450],
+  ['Tk', 'Tanks', 1860], ['TkE', 'Tanks d’élite', 1860], ['Tu', 'Tueuses', 2740], ['TuE', 'Tueuses d’élite', 2740],
+];
+const WORKER = 60;
+// recherches qui coûtent des ouvrières : ouvrières du niveau 1 (toolzzz, couts.php)
+const RESEARCH = [
+  ['armes', 'Armes', 80], ['bouclier', 'Bouclier thoracique', 80], ['comm', 'Communication avec les animaux', 80],
+  ['vc', 'Vitesse de chasse', 50], ['genetique', 'Génétique', 1000], ['acide', 'Acide', 5000], ['poison', 'Poison', 250000],
+];
+const LEVELS = [['couveuse', 'Couveuse'], ['solarium', 'Solarium'], ['tdp', 'Technique de ponte']];
+const KEY = 'ponte:v1';
+
+const $ = (id) => document.getElementById(id);
+const nf = new Intl.NumberFormat('fr-FR');
+const fmt = (n) => nf.format(Math.round(n));
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
+
+// « 600k », « 7,28M », « 7 284 000 », « 1.5m »
+function parseNum(s) {
+  const t = String(s ?? '').trim().toLowerCase().replace(/[\s\u00a0\u202f]/g, '');
+  if (!t) return 0;
+  const m = t.match(/^(\d+(?:[.,]\d+)?)([km]?)$/);
+  if (!m) {
+    const plain = t.replace(/[.,](?=\d{3}(\D|$))/g, '');
+    return /^\d+$/.test(plain) ? Number(plain) : NaN;
+  }
+  let v = Number(m[1].replace(',', '.'));
+  if (m[2] === 'k') v *= 1e3;
+  if (m[2] === 'm') v *= 1e6;
+  // « 7.284 » sans suffixe : séparateur de milliers
+  if (!m[2] && /^\d{1,3}[.,]\d{3}$/.test(m[1])) v = Number(m[1].replace(/[.,]/, ''));
+  return Math.round(v);
+}
+
+function field(box, id, label, hint) {
+  const l = document.createElement('label');
+  l.className = 'f';
+  const sp = document.createElement('span');
+  sp.textContent = label;
+  const inp = document.createElement('input');
+  inp.id = id;
+  inp.inputMode = 'decimal';
+  inp.autocomplete = 'off';
+  inp.value = saved[id] ?? '';
+  inp.addEventListener('input', compute);
+  l.append(sp, inp);
+  if (hint) { const sm = document.createElement('small'); sm.textContent = hint; l.append(sm); }
+  box.append(l);
+}
+
+const dur = (s) => {
+  const days = s / 86400;
+  if (days >= 1) {
+    const d = Math.floor(days), h = Math.round((days - d) * 24);
+    return `${fmt(d)} j${h ? ` ${h} h` : ''}`;
+  }
+  const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min`;
+};
+const years = (s) => (s >= 365 * 86400 ? ` · ≈ ${(s / (365 * 86400)).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} ans` : '');
+
+for (const [k, name, t] of UNITS) field($('army'), `u_${k}`, name, `${(t / 60).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} min l’unité`);
+field($('workers'), 'w', 'Ouvrières', '1 min l’unité');
+for (const [k, name, base] of RESEARCH) field($('research'), `r_${k}`, name, `niveau 1 : ${fmt(base)} ouvrières`);
+for (const [k, name] of LEVELS) field($('levels'), `l_${k}`, name);
+
+function val(id) {
+  const el = $(id);
+  const v = parseNum(el.value);
+  el.classList.toggle('bad', Number.isNaN(v));
+  return Number.isNaN(v) ? 0 : Math.max(0, v);
+}
+
+function compute() {
+  const store = {};
+  for (const el of document.querySelectorAll('main input')) if (el.value.trim()) store[el.id] = el.value.trim();
+  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* stockage indisponible : rien de grave */ }
+
+  const rows = [];
+  for (const [k, name, t] of UNITS) { const n = val(`u_${k}`); if (n) rows.push({ cat: 'armee', name, n, unit: 'unités', s: n * t }); }
+  const w = val('w');
+  if (w) rows.push({ cat: 'ouv', name: 'Ouvrières', n: w, unit: 'ouvrières', s: w * WORKER });
+  for (const [k, name, base] of RESEARCH) {
+    const lv = Math.min(60, val(`r_${k}`));
+    if (lv) { const o = base * (2 ** lv - 1); rows.push({ cat: 'rech', name: `${name} ${lv}`, n: o, unit: 'ouvrières', s: o * WORKER }); }
+  }
+  const lvl = LEVELS.reduce((t, [k]) => t + Math.min(200, val(`l_${k}`)), 0);
+  const f = 0.9 ** lvl;
+  const sum = (c) => rows.filter((r) => !c || r.cat === c).reduce((t, r) => t + r.s, 0);
+  const total = sum();
+  const cats = [['armee', 'Armée', 'var(--c1)'], ['ouv', 'Ouvrières', 'var(--c3)'], ['rech', 'Recherches', 'var(--c2)']];
+
+  const kpi = (k, v, d) => { const e = document.createElement('div'); e.className = 'kpi'; e.innerHTML = '<span class="k"></span><span class="val"></span><span class="d"></span>'; e.children[0].textContent = k; e.children[1].textContent = v; e.children[2].textContent = d; return e; };
+  const jsn = total / 300;
+  $('kpis').replaceChildren(
+    kpi('Temps de ponte (base)', dur(total), `${fmt(total / 3600)} h${years(total)} · = ${fmt(jsn)} JSN`),
+    kpi(`À ton niveau (${lvl})`, lvl ? dur(total * f) : '—', lvl ? `× ${f.toLocaleString('fr-FR', { maximumSignificantDigits: 3 })} (Couveuse + Solarium + Technique de ponte = ${lvl})` : 'remplis tes niveaux de ponte'),
+    ...cats.map(([c, l]) => kpi(l, dur(sum(c)), total ? `${(100 * sum(c) / total).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % du total` : '—')),
+  );
+  $('bar').replaceChildren(...cats.filter(([c]) => sum(c) > 0).map(([c, , col]) => { const i = document.createElement('i'); i.style.flex = String(sum(c)); i.style.background = col; return i; }));
+  $('legend').replaceChildren(...cats.map(([c, l, col]) => { const s = document.createElement('span'); const b = document.createElement('b'); b.style.background = col; s.append(b, `${l} ${total ? `${Math.round(100 * sum(c) / total)} %` : ''}`); return s; }));
+
+  const tr = (cells, cls) => { const r = document.createElement('tr'); if (cls) r.className = cls; cells.forEach((c, i) => { const d = document.createElement(cls === 'head' ? 'th' : 'td'); d.textContent = c; if (i && cls !== 'head' && cls !== 'cat') d.className = 'n'; r.append(d); }); return r; };
+  const st = $('sticky');
+  st.replaceChildren();
+  const b1 = document.createElement('span'); b1.append('Total : '); const bb = document.createElement('b'); bb.textContent = dur(total); b1.append(bb);
+  if (lvl) b1.append(` · à ton niveau ${dur(total * f)}`);
+  const go = document.createElement('a'); go.href = '#res'; go.textContent = 'détail ↓';
+  st.append(b1, go);
+  const t = $('detail');
+  const body = [tr(['', 'Nombre', 'Temps de base', lvl ? 'À ton niveau' : 'Part'], 'head')];
+  for (const [c, l] of cats) {
+    const rs = rows.filter((r) => r.cat === c);
+    if (!rs.length) continue;
+    body.push(tr([l, '', '', ''], 'cat'));
+    for (const r of rs) body.push(tr([r.name, `${fmt(r.n)} ${r.unit}`, dur(r.s), lvl ? dur(r.s * f) : `${(100 * r.s / total).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`]));
+  }
+  body.push(tr(['Total', '', dur(total), lvl ? dur(total * f) : '100 %'], 'tot'));
+  t.replaceChildren(...body);
+}
+
+// armée collée : pour chaque unité, le plus grand nombre de sa ligne (les élites avant les autres noms)
+const NAMES = [
+  ['TuE', /tueuses? d.?[ée]lite/], ['Tu', /tueuses?/], ['TkE', /tanks? d.?[ée]lite/], ['Tk', /tanks?/],
+  ['AE', /artilleuses? d.?[ée]lite/], ['A', /artilleuses?/], ['CE', /concierges? d.?[ée]lite/], ['C', /concierges?/],
+  ['SE', /soldates? d.?[ée]lite/], ['NE', /naines? d.?[ée]lite/], ['JSN', /jeunes? soldates? naines?/], ['SN', /soldates? naines?/],
+  ['JS', /jeunes? soldates?/], ['S', /soldates?/],
+];
+$('doPaste').addEventListener('click', () => {
+  const got = {};
+  for (const line of $('paste').value.split(/\n/)) {
+    const low = line.toLowerCase().replace(/[’`]/g, "'");
+    const hit = NAMES.find(([, re]) => re.test(low));
+    if (!hit) continue;
+    // groupes de milliers séparés par une espace ou un point (pas par une tabulation : colonnes du tableau)
+    const nums = (low.replace(hit[1], ' ').match(/\d{1,3}(?:[ \u00a0\u202f.]\d{3})+(?!\d)|\d+/g) || []).map((x) => Number(x.replace(/[^\d]/g, ''))).filter((x) => x > 0);
+    if (nums.length) got[hit[0]] = Math.max(got[hit[0]] || 0, ...nums);
+  }
+  const keys = Object.keys(got);
+  for (const [k] of UNITS) $(`u_${k}`).value = got[k] ? fmt(got[k]) : '';
+  $('pasteMsg').textContent = keys.length ? `${keys.length} unité${keys.length > 1 ? 's' : ''} lue${keys.length > 1 ? 's' : ''}.` : 'Aucune unité reconnue.';
+  compute();
+});
+$('reset').addEventListener('click', () => { for (const el of document.querySelectorAll('main input')) el.value = ''; compute(); });
+compute();
+</script>
+</body>
+</html>
